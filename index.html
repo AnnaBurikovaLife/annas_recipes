@@ -1,0 +1,678 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Anna's reciepts</title>
+  <style>
+    :root {
+      --bg: #eef7f6;
+      --bg-soft: #f8fcfb;
+      --surface: #ffffff;
+      --text: #24413d;
+      --muted: #6f8b87;
+      --accent: #8fc9c1;
+      --accent-2: #bfe4df;
+      --accent-3: #f8d9d8;
+      --line: rgba(143, 201, 193, 0.35);
+      --border: #d9ece8;
+      --shadow: 0 14px 28px rgba(95, 142, 136, 0.12);
+      --radius: 26px;
+      --tile-radius: 18px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      color: var(--text);
+      background:
+        linear-gradient(90deg, rgba(255,255,255,0.55) 1px, transparent 1px),
+        linear-gradient(rgba(255,255,255,0.55) 1px, transparent 1px),
+        linear-gradient(180deg, #edf8f6 0%, #f7fcfb 100%);
+      background-size: 56px 56px, 56px 56px, 100% 100%;
+      background-position: center center;
+    }
+
+    .container {
+      width: min(1180px, calc(100% - 28px));
+      margin: 0 auto;
+    }
+
+    .header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      backdrop-filter: blur(16px);
+      background: rgba(238, 247, 246, 0.78);
+      border-bottom: 1px solid rgba(217, 236, 232, 0.85);
+    }
+
+    .header-inner {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 14px 0;
+      flex-wrap: wrap;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-weight: 800;
+      font-size: 22px;
+      letter-spacing: -0.03em;
+    }
+
+    .logo-badge {
+      width: 42px;
+      height: 42px;
+      border-radius: 14px;
+      display: grid;
+      place-items: center;
+      color: #ffffff;
+      background:
+        linear-gradient(135deg, #94d3cb, #6eb8af);
+      box-shadow: var(--shadow);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .logo-badge::before,
+    .logo-badge::after {
+      content: "";
+      position: absolute;
+      background: rgba(255,255,255,0.3);
+    }
+
+    .logo-badge::before {
+      width: 100%;
+      height: 2px;
+      top: 50%;
+      left: 0;
+      transform: translateY(-50%);
+    }
+
+    .logo-badge::after {
+      width: 2px;
+      height: 100%;
+      left: 50%;
+      top: 0;
+      transform: translateX(-50%);
+    }
+
+    .search {
+      flex: 1 1 320px;
+      min-height: 54px;
+      display: flex;
+      align-items: center;
+      background: rgba(255,255,255,0.8);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 0 18px;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.8);
+    }
+
+    .search input {
+      width: 100%;
+      border: 0;
+      outline: none;
+      background: transparent;
+      font-size: 16px;
+      color: var(--text);
+    }
+
+    .hero {
+      padding: 34px 0 24px;
+    }
+
+    .hero-card {
+      position: relative;
+      overflow: hidden;
+      background:
+        linear-gradient(135deg, rgba(255,255,255,0.8), rgba(255,255,255,0.58)),
+        linear-gradient(135deg, #dff2ef 0%, #f8eaea 100%);
+      border: 1px solid var(--border);
+      border-radius: 34px;
+      padding: 30px;
+      box-shadow: var(--shadow);
+    }
+
+    .hero-card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(90deg, transparent 0 24px, rgba(255,255,255,0.35) 24px 26px),
+        linear-gradient(transparent 0 24px, rgba(255,255,255,0.35) 24px 26px);
+      background-size: 26px 26px;
+      opacity: 0.55;
+      pointer-events: none;
+    }
+
+    .eyebrow {
+      position: relative;
+      display: inline-block;
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.8);
+      border: 1px solid rgba(255,255,255,0.7);
+      color: #658985;
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 14px;
+    }
+
+    h1 {
+      position: relative;
+      margin: 0 0 10px;
+      font-size: clamp(34px, 5vw, 62px);
+      line-height: 0.95;
+      letter-spacing: -0.05em;
+      max-width: 12ch;
+    }
+
+    .hero p {
+      position: relative;
+      margin: 0;
+      max-width: 58ch;
+      color: var(--muted);
+      font-size: 18px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 18px;
+      padding: 8px 0 42px;
+    }
+
+    .card {
+      display: flex;
+      flex-direction: column;
+      min-height: 360px;
+      background:
+        linear-gradient(180deg, rgba(255,255,255,0.92), rgba(255,255,255,0.88));
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: var(--shadow);
+      cursor: pointer;
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+      position: relative;
+    }
+
+    .card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 18px 34px rgba(95, 142, 136, 0.16);
+    }
+
+    .thumb {
+      height: 148px;
+      padding: 16px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: flex-start;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .thumb::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(90deg, rgba(255,255,255,0.45) 1px, transparent 1px),
+        linear-gradient(rgba(255,255,255,0.45) 1px, transparent 1px);
+      background-size: 26px 26px;
+      opacity: 0.9;
+    }
+
+    .tile-1 { background: linear-gradient(135deg, #bfe8e1, #dff4f1); }
+    .tile-2 { background: linear-gradient(135deg, #f7ded8, #fdeee8); }
+    .tile-3 { background: linear-gradient(135deg, #d8ebf3, #edf7fb); }
+    .tile-4 { background: linear-gradient(135deg, #e9e1f6, #f5effc); }
+    .tile-5 { background: linear-gradient(135deg, #f5e7c8, #fcf4df); }
+    .tile-6 { background: linear-gradient(135deg, #d9efe5, #eef9f4); }
+
+    .tag {
+      position: relative;
+      z-index: 1;
+      display: inline-block;
+      padding: 7px 11px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.76);
+      border: 1px solid rgba(255,255,255,0.92);
+      color: #587a75;
+      font-size: 12px;
+      font-weight: 700;
+      backdrop-filter: blur(6px);
+    }
+
+    .card-body {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      padding: 18px 18px 20px;
+    }
+
+    .card-title {
+      margin: 0 0 10px;
+      font-size: 21px;
+      line-height: 1.12;
+      letter-spacing: -0.03em;
+    }
+
+    .card-desc {
+      margin: 0 0 14px;
+      color: var(--muted);
+      font-size: 15px;
+      line-height: 1.45;
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .meta {
+      margin-top: auto;
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      align-items: center;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .meta strong {
+      color: var(--text);
+      font-weight: 700;
+    }
+
+    .empty {
+      display: none;
+      padding: 26px 0 44px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 18px;
+    }
+
+    dialog {
+      width: min(760px, calc(100% - 20px));
+      border: 0;
+      padding: 0;
+      border-radius: 30px;
+      overflow: hidden;
+      box-shadow: 0 32px 84px rgba(54, 86, 82, 0.22);
+      background: transparent;
+    }
+
+    dialog::backdrop {
+      background: rgba(39, 63, 59, 0.32);
+      backdrop-filter: blur(6px);
+    }
+
+    .modal {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 30px;
+      overflow: hidden;
+    }
+
+    .modal-cover {
+      min-height: 120px;
+      padding: 22px;
+      display: flex;
+      align-items: end;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .modal-cover::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(90deg, rgba(255,255,255,0.36) 1px, transparent 1px),
+        linear-gradient(rgba(255,255,255,0.36) 1px, transparent 1px);
+      background-size: 26px 26px;
+    }
+
+    .modal-content {
+      padding: 24px 28px 30px;
+    }
+
+    .modal-top {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: start;
+    }
+
+    .modal h2 {
+      margin: 0 0 8px;
+      font-size: clamp(28px, 4vw, 40px);
+      line-height: 1.02;
+      letter-spacing: -0.04em;
+    }
+
+    .modal-desc {
+      margin: 0;
+      color: var(--muted);
+    }
+
+    .close-btn {
+      width: 42px;
+      height: 42px;
+      border: 0;
+      border-radius: 14px;
+      background: #eef7f5;
+      color: var(--text);
+      font-size: 22px;
+      cursor: pointer;
+    }
+
+    .chips {
+      margin-top: 14px;
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .chip {
+      display: inline-block;
+      padding: 7px 11px;
+      border-radius: 999px;
+      background: #f5fbfa;
+      border: 1px solid var(--border);
+      color: #648681;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .section-title {
+      margin: 24px 0 10px;
+      font-size: 18px;
+      color: #5b807b;
+    }
+
+    ul, ol {
+      padding-left: 22px;
+    }
+
+    li {
+      margin-bottom: 8px;
+    }
+
+    @media (max-width: 760px) {
+      .hero-card {
+        padding: 22px;
+      }
+
+      .grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 14px;
+      }
+
+      .card {
+        min-height: 340px;
+      }
+
+      .thumb {
+        height: 126px;
+      }
+
+      .card-title {
+        font-size: 18px;
+      }
+
+      .modal-content,
+      .modal-cover {
+        padding: 18px;
+      }
+    }
+
+    @media (max-width: 520px) {
+      .grid {
+        grid-template-columns: 1fr;
+      }
+
+      .container {
+        width: min(100% - 16px, 1180px);
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <div class="container header-inner">
+      <div class="logo">
+        <div class="logo-badge">A</div>
+        <span>Anna's reciepts</span>
+      </div>
+
+      <label class="search" aria-label="Поиск рецептов">
+        <input id="searchInput" type="text" placeholder="Поиск: курица, фарш, чечевица..." />
+      </label>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <div class="hero-card">
+        <span class="eyebrow">pool tile inspired recipe board</span>
+        <h1>Anna's reciepts</h1>
+        <p>Домашние рецепты в мягкой пастельной палитре. Нажимай на карточку и открывай состав и готовку.</p>
+      </div>
+    </section>
+
+    <section id="recipeGrid" class="grid">
+      <article class="card" data-title="Шашлык из куриной грудки в духовке с луком и лимоном" data-gradient="tile-1"
+        data-recipe='{"title":"Шашлык из куриной грудки в духовке с луком и лимоном","time":"30 минут в духовке","desc":"Курица, лук и лимонный сок — простой маринад и быстрый ужин.","ingredients":["Куриная грудка","Луковица","Чеснок по желанию","Соль","Перец","Приправа к мясу","Греческая приправа","Сок лимона"],"steps":["Лук нарезать.","Курицу нарезать кубиками.","Всё смешать.","Оставить мариноваться.","30 минут в духовке."]}'>
+        <div class="thumb tile-1"><span class="tag">курица</span></div>
+        <div class="card-body">
+          <h3 class="card-title">Шашлык из куриной грудки</h3>
+          <p class="card-desc">С луком, лимоном и специями. Нежный и простой вариант для духовки.</p>
+          <div class="meta"><strong>30 минут</strong><span>открыть рецепт</span></div>
+        </div>
+      </article>
+
+      <article class="card" data-title="Начос" data-gradient="tile-2"
+        data-recipe='{"title":"Начос","time":"20–25 минут","desc":"Горячая начинка с курицей, фасолью и томатами. Подавать с начосами.","ingredients":["Куриная грудка","Сладкий перец","Чеснок","Фасоль в томатном соусе","Протертые томаты или томатная паста с водой","Начос"],"steps":["Обжарить курицу.","Добавить нарезанный перец.","Добавить фасоль и томаты.","В конце добавить чеснок.","Потушить.","Подавать с начосами."]}'>
+        <div class="thumb tile-2"><span class="tag">закуска</span></div>
+        <div class="card-body">
+          <h3 class="card-title">Начос</h3>
+          <p class="card-desc">Яркая томатная начинка с фасолью и курицей для уютного перекуса.</p>
+          <div class="meta"><strong>20–25 минут</strong><span>открыть рецепт</span></div>
+        </div>
+      </article>
+
+      <article class="card" data-title="Паста с фаршем" data-gradient="tile-3"
+        data-recipe='{"title":"Паста с фаршем","time":"25 минут","desc":"Сытная паста с фаршем, морковью, луком и томатной основой.","ingredients":["Фарш","Лук","Морковь","Чеснок","Томатная паста или соус","Макароны"],"steps":["Обжарить лук, морковь и фарш.","Добавить пасту и чеснок.","Тушить.","Добавить сваренные макароны.","Перемешать и прогреть."]}'>
+        <div class="thumb tile-3"><span class="tag">паста</span></div>
+        <div class="card-body">
+          <h3 class="card-title">Паста с фаршем</h3>
+          <p class="card-desc">Классическое сытное блюдо на каждый день с простой томатной базой.</p>
+          <div class="meta"><strong>25 минут</strong><span>открыть рецепт</span></div>
+        </div>
+      </article>
+
+      <article class="card" data-title="Котлеты" data-gradient="tile-4"
+        data-recipe='{"title":"Котлеты","time":"30 минут","desc":"Домашние котлеты с хлебом, молоком, луком и чесноком.","ingredients":["Фарш","Яйцо","Лук","Чеснок","Хлеб","Молоко","Соль","Перец"],"steps":["Лук в кашу в блендере.","Чеснок туда же.","Хлеб размочить с молоком.","Смешать всё с фаршем.","Добавить соль и перец.","Сформировать и приготовить котлеты."]}'>
+        <div class="thumb tile-4"><span class="tag">фарш</span></div>
+        <div class="card-body">
+          <h3 class="card-title">Котлеты</h3>
+          <p class="card-desc">Мягкие домашние котлеты с привычным вкусом и нежной текстурой.</p>
+          <div class="meta"><strong>30 минут</strong><span>открыть рецепт</span></div>
+        </div>
+      </article>
+
+      <article class="card" data-title="Картофельное пюре" data-gradient="tile-5"
+        data-recipe='{"title":"Картофельное пюре","time":"25–30 минут","desc":"Нежное пюре на молоке, примерно на 5 порций.","ingredients":["Картошка — 0.9 кг на 5 порций","Молоко","Соль"],"steps":["Можно разрезать картошку на половинки.","Сварить картошку.","Размять немного.","Добавить соль.","Пробить блендером.","Добавить молоко и пробить ещё раз."]}'>
+        <div class="thumb tile-5"><span class="tag">гарнир</span></div>
+        <div class="card-body">
+          <h3 class="card-title">Картофельное пюре</h3>
+          <p class="card-desc">Очень нежное пюре на молоке, которое подходит почти к любому блюду.</p>
+          <div class="meta"><strong>25–30 минут</strong><span>открыть рецепт</span></div>
+        </div>
+      </article>
+
+      <article class="card" data-title="Чечевица с овощами" data-gradient="tile-6"
+        data-recipe='{"title":"Чечевица с овощами","time":"варить до готовности","desc":"Овощное блюдо с чечевицей, сладким перцем, помидорами и луком.","ingredients":["Чечевица","Сладкий перец","Помидоры","Морковь","Лук"],"steps":["Пожарить лук, морковь, перец и помидоры.","Добавить чечевицу.","Варить до готовности.","Чечевица варится 1:1 с водой."]}'>
+        <div class="thumb tile-6"><span class="tag">чечевица</span></div>
+        <div class="card-body">
+          <h3 class="card-title">Чечевица с овощами</h3>
+          <p class="card-desc">Спокойный, полезный и очень домашний рецепт с овощной основой.</p>
+          <div class="meta"><strong>до готовности</strong><span>открыть рецепт</span></div>
+        </div>
+      </article>
+
+      <article class="card" data-title="Люля кебаб" data-gradient="tile-1"
+        data-recipe='{"title":"Люля кебаб","time":"30 минут в духовке","desc":"Фарш со сладким перцем, луком и специями, запечённый колбасками.","ingredients":["Фарш","Сладкий перец","Лук","Специи для мяса или греческие"],"steps":["Порезать мелко перец и лук.","Добавить фарш и специи.","Выложить колбасками на противень.","30 минут в духовке."]}'>
+        <div class="thumb tile-1"><span class="tag">мясо</span></div>
+        <div class="card-body">
+          <h3 class="card-title">Люля кебаб</h3>
+          <p class="card-desc">Ароматные мясные колбаски со специями и овощами из духовки.</p>
+          <div class="meta"><strong>30 минут</strong><span>открыть рецепт</span></div>
+        </div>
+      </article>
+
+      <article class="card" data-title="Творожная пицца" data-gradient="tile-2"
+        data-recipe='{"title":"Творожная пицца","time":"10–15 минут + допечь","desc":"Пицца на творожном тесте с мясной начинкой, соусом и сыром.","ingredients":["Творог 200–300 грамм","Желток","Мука","Колбаса копчёная","Куриная грудка","Томатная паста","Лук, помидоры","Соус барбекю","Сыр"],"steps":["Тесто из творога, желтка и муки.","Смешать.","В духовку до полуготовности на 10–15 минут.","Выложить начинку.","Дожарить."]}'>
+        <div class="thumb tile-2"><span class="tag">пицца</span></div>
+        <div class="card-body">
+          <h3 class="card-title">Творожная пицца</h3>
+          <p class="card-desc">Необычное тесто и насыщенная начинка для уютного домашнего ужина.</p>
+          <div class="meta"><strong>10–15 минут +</strong><span>открыть рецепт</span></div>
+        </div>
+      </article>
+
+      <article class="card" data-title="Мясо по французски" data-gradient="tile-3"
+        data-recipe='{"title":"Мясо по французски","time":"30–40 минут + допечь","desc":"Картошка, мясо, лук, сметанная шапка и сыр из духовки.","ingredients":["Куриная грудка или говядина","Картошка","Лук","Сметана, греческий йогурт или майонез","Сыр"],"steps":["Картошку порезать и вниз.","На неё выложить куриные стейки.","Жарить до почти готовности 30–40 минут.","Потом выложить шапку из сметаны, лука и сыра.","Доготовить."]}'>
+        <div class="thumb tile-3"><span class="tag">духовка</span></div>
+        <div class="card-body">
+          <h3 class="card-title">Мясо по французски</h3>
+          <p class="card-desc">Сытное запечённое блюдо с картошкой, мясом и сырной шапкой.</p>
+          <div class="meta"><strong>30–40 минут +</strong><span>открыть рецепт</span></div>
+        </div>
+      </article>
+
+      <article class="card" data-title="Фрикадельки с томатной подливкой из овощей" data-gradient="tile-4"
+        data-recipe='{"title":"Фрикадельки с томатной подливкой из овощей","time":"30 минут","desc":"Фрикадельки с луком, морковью и густой томатной подливкой.","ingredients":["Фарш","Лук","Морковь","Томатная паста","Крахмал или мука"],"steps":["Пожарить фрикадельки.","Добавить лук и морковь.","Влить томатную пасту с водой.","Добавить крахмал для загустения.","Тушить."]}'>
+        <div class="thumb tile-4"><span class="tag">фрикадельки</span></div>
+        <div class="card-body">
+          <h3 class="card-title">Фрикадельки с томатной подливкой</h3>
+          <p class="card-desc">Нежные фрикадельки в теплой овощной подливке на каждый день.</p>
+          <div class="meta"><strong>30 минут</strong><span>открыть рецепт</span></div>
+        </div>
+      </article>
+    </section>
+
+    <div id="emptyState" class="empty">Ничего не найдено. Попробуй другой запрос.</div>
+  </main>
+
+  <dialog id="recipeDialog">
+    <div class="modal">
+      <div id="modalCover" class="modal-cover tile-1">
+        <span class="tag" style="position:relative; z-index:1;">anna's recipe</span>
+      </div>
+      <div class="modal-content">
+        <div class="modal-top">
+          <div>
+            <h2 id="modalTitle"></h2>
+            <p id="modalDesc" class="modal-desc"></p>
+          </div>
+          <button class="close-btn" id="closeDialog" aria-label="Закрыть">×</button>
+        </div>
+
+        <div class="chips">
+          <span id="modalTime" class="chip"></span>
+        </div>
+
+        <h3 class="section-title">Состав</h3>
+        <ul id="modalIngredients"></ul>
+
+        <h3 class="section-title">Готовка</h3>
+        <ol id="modalSteps"></ol>
+      </div>
+    </div>
+  </dialog>
+
+  <script>
+    const cards = [...document.querySelectorAll('.card')];
+    const dialog = document.getElementById('recipeDialog');
+    const closeDialog = document.getElementById('closeDialog');
+    const searchInput = document.getElementById('searchInput');
+    const emptyState = document.getElementById('emptyState');
+
+    function openRecipe(card) {
+      const data = JSON.parse(card.dataset.recipe);
+      document.getElementById('modalTitle').textContent = data.title;
+      document.getElementById('modalDesc').textContent = data.desc;
+      document.getElementById('modalTime').textContent = data.time;
+
+      const ingredients = document.getElementById('modalIngredients');
+      const steps = document.getElementById('modalSteps');
+      ingredients.innerHTML = '';
+      steps.innerHTML = '';
+
+      data.ingredients.forEach(item => {
+        const li = document.createElement('li');
+        li.textContent = item;
+        ingredients.appendChild(li);
+      });
+
+      data.steps.forEach(item => {
+        const li = document.createElement('li');
+        li.textContent = item;
+        steps.appendChild(li);
+      });
+
+      const cover = document.getElementById('modalCover');
+      cover.className = 'modal-cover ' + card.dataset.gradient;
+      cover.innerHTML = '<span class="tag" style="position:relative; z-index:1;">anna&apos;s recipe</span>';
+
+      dialog.showModal();
+    }
+
+    function applySearch() {
+      const query = searchInput.value.trim().toLowerCase();
+      let visibleCount = 0;
+
+      cards.forEach(card => {
+        const title = card.dataset.title.toLowerCase();
+        if (title.includes(query)) {
+          card.style.display = 'flex';
+          visibleCount++;
+        } else {
+          card.style.display = 'none';
+        }
+      });
+
+      emptyState.style.display = visibleCount === 0 ? 'block' : 'none';
+    }
+
+    cards.forEach(card => {
+      card.addEventListener('click', () => openRecipe(card));
+    });
+
+    closeDialog.addEventListener('click', () => dialog.close());
+
+    dialog.addEventListener('click', (e) => {
+      const rect = dialog.getBoundingClientRect();
+      const isInside =
+        e.clientX >= rect.left &&
+        e.clientX <= rect.right &&
+        e.clientY >= rect.top &&
+        e.clientY <= rect.bottom;
+      if (!isInside) dialog.close();
+    });
+
+    searchInput.addEventListener('input', applySearch);
+  </script>
+</body>
+</html>
